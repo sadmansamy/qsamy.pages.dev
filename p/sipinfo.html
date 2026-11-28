@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BD SIP / IPTSP Directory & Apps</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --badge-bg: #0f172a;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .search-bar {
+      position: relative;
+      max-width: 520px;
+      margin: 20px auto 0;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-bar svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 32px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: #475569;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .info-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .label {
+      color: var(--text-muted);
+      font-weight: 500;
+      min-width: 115px;
+      font-size: 0.85rem;
+    }
+
+    .value {
+      color: var(--text);
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-chip.copied {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .btn-link:hover {
+      background: rgba(56, 189, 248, 0.2);
+      text-decoration: none;
+    }
+
+    .note-box {
+      background: rgba(15, 23, 42, 0.65);
+      border-left: 3px solid var(--warning);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .note-box strong {
+      color: var(--warning);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .sub-card {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    .sub-card-title {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .app-tag {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      margin-left: 6px;
+    }
+
+    .app-tag.alt {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SIP / IPTSP Call Directory</h1>
+      <p>Bangladesh IP Telephony Providers, SIP Domains, Dial Codes &amp; Android Clients</p>
+      <div class="search-bar">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.35-4.35"></path>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search provider, prefix (096xx), domain, or app..." />
+      </div>
+    </header>
+
+    <div class="section-title">
+      <span>IPTSP Providers</span>
+    </div>
+
+    <div class="grid" id="providersGrid">
+      <!-- 1. Bangla Call / Sarker Communication -->
+      <div class="card searchable">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. Bangla Call</div>
+            <div class="card-subtitle">Sarker Communication</div>
+          </div>
+          <span class="badge">09649-******</span>
+        </div>
+
+        <div class="info-group">
+          <div class="info-row">
+            <span class="label">Balance Check:</span>
+            <span class="value"><button class="copy-chip" data-copy="123">123</button></span>
+          </div>
+          <div class="info-row">
+            <span class="label">SIP Domain:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="103.170.231.10">103.170.231.10</button>
+              <button class="copy-chip" data-copy="sip.sarkercommunication.com">sip.sarkercommunication.com</button>
+              <button class="copy-chip" data-copy="sip.amarip.net">sip.amarip.net</button>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Helpline:</span>
+            <span class="value"><a href="tel:+8809649000005">+8809649000005</a></span>
+          </div>
+          <div class="info-row">
+            <span class="label">WhatsApp:</span>
+            <span class="value"><a href="https://wa.me/8801550059299" target="_blank" rel="noopener">+8801550059299</a></span>
+          </div>
+          <div class="info-row">
+            <span class="label">Marketing Team:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="+8801550059287">+8801550059287</button>
+              <button class="copy-chip" data-copy="+8801550059288">+8801550059288</button>
+              <button class="copy-chip" data-copy="+8801550059290">+8801550059290</button>
+              <button class="copy-chip" data-copy="+8801550059293">+8801550059293</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="links-row">
+          <a class="btn-link" href="https://amarip.net/" target="_blank" rel="noopener">User Panel</a>
+          <a class="btn-link" href="https://banglacalls.com" target="_blank" rel="noopener">BanglaCalls</a>
+          <a class="btn-link" href="https://sarkercommunication.com/" target="_blank" rel="noopener">Sarker Comm</a>
+          <a class="btn-link" href="https://banglacalls.com/registration.php" target="_blank" rel="noopener">Registration</a>
+          <a class="btn-link" href="https://kyc.banglacalls.com/" target="_blank" rel="noopener">KYC</a>
+          <a class="btn-link" href="https://amarip.net/pin/search" target="_blank" rel="noopener">Check Number</a>
+          <a class="btn-link" href="https://www.facebook.com/BanglaCallOfficial" target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+
+      <!-- 2. Icon Infotech Ltd -->
+      <div class="card searchable">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Icon Infotech Ltd</div>
+            <div class="card-subtitle">iTalk IP Telephony</div>
+          </div>
+          <span class="badge">09644-******</span>
+        </div>
+
+        <div class="info-group">
+          <div class="info-row">
+            <span class="label">Balance Check:</span>
+            <span class="value"><button class="copy-chip" data-copy="444">444</button></span>
+          </div>
+          <div class="info-row">
+            <span class="label">SIP Domain:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="123.0.31.250">123.0.31.250</button>
+              <button class="copy-chip" data-copy="sip.italk.com.bd">sip.italk.com.bd</button>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Helpline:</span>
+            <span class="value"><a href="tel:+8809644444444">+8809644444444</a></span>
+          </div>
+        </div>
+
+        <div class="links-row">
+          <a class="btn-link" href="https://sip.italk.com.bd/iconiptsp/" target="_blank" rel="noopener">User Panel</a>
+          <a class="btn-link" href="https://icon-infotech.net/ip-telephony/" target="_blank" rel="noopener">Website</a>
+        </div>
+
+        <div class="sub-card">
+          <div class="sub-card-title">Reseller: TM COMPUTER'S (CEO: Tanmoy Day)</div>
+          <div class="info-group">
+            <div class="info-row">
+              <span class="label">Mobile / WA:</span>
+              <div class="value chip-list">
+                <button class="copy-chip" data-copy="+8801864203040">+8801864203040</button>
+                <button class="copy-chip" data-copy="+8801781480549">+8801781480549</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="label">Recharge (Send):</span>
+              <div class="value">
+                bKash: <code>01781480549</code> &bull; Nagad: <code>01864203040</code> &bull; Rocket: <code>018642030406</code> (Personal — message after sending)
+              </div>
+            </div>
+            <div class="links-row">
+              <a class="btn-link" href="https://www.facebook.com/tanmoykd" target="_blank" rel="noopener">Facebook</a>
+              <a class="btn-link" href="https://m.me/tanmoykd" target="_blank" rel="noopener">Messenger</a>
+              <a class="btn-link" href="https://t.me/tanmoykd" target="_blank" rel="noopener">Telegram</a>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">
+              Note: Verified corporate client of Icon Infotech Ltd (+8809644444444). Numbers purchased via TM COMPUTER'S must be recharged through them.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ICC Communication Ltd -->
+      <div class="card searchable">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. ICC Communication Ltd</div>
+            <div class="card-subtitle">ICC Talk</div>
+          </div>
+          <span class="badge">09639-******</span>
+        </div>
+
+        <div class="info-group">
+          <div class="info-row">
+            <span class="label">Balance Check:</span>
+            <span class="value"><button class="copy-chip" data-copy="5566">5566</button></span>
+          </div>
+          <div class="info-row">
+            <span class="label">SIP Domain:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="103.15.140.151">103.15.140.151</button>
+              <button class="copy-chip" data-copy="sip.icctalk.com">sip.icctalk.com</button>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Helpline:</span>
+            <div class="value chip-list">
+              <a href="tel:+8809639123123">+8809639123123</a>
+              <span>/</span>
+              <a href="tel:+8809639000008">+8809639000008</a>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Support Email:</span>
+            <span class="value"><a href="mailto:iptspsupport@icc-communication.com">iptspsupport@icc-communication.com</a></span>
+          </div>
+        </div>
+
+        <div class="links-row">
+          <a class="btn-link" href="https://icctalk.com/" target="_blank" rel="noopener">User Panel</a>
+          <a class="btn-link" href="https://icc.com.bd/" target="_blank" rel="noopener">Website</a>
+          <a class="btn-link" href="https://icc.com.bd/reg-iptsp.html" target="_blank" rel="noopener">New Registration</a>
+        </div>
+      </div>
+
+      <!-- 4. Weblink Communications Ltd -->
+      <div class="card searchable">
+        <div class="card-header">
+          <div>
+            <div class="card-title">4. Weblink Communications Ltd</div>
+            <div class="card-subtitle">WebVoice</div>
+          </div>
+          <span class="badge">09647-******</span>
+        </div>
+
+        <div class="info-group">
+          <div class="info-row">
+            <span class="label">Balance Check:</span>
+            <span class="value"><button class="copy-chip" data-copy="121">121</button></span>
+          </div>
+          <div class="info-row">
+            <span class="label">SIP Domain:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="103.129.202.202">103.129.202.202</button>
+              <button class="copy-chip" data-copy="iptsp.weblinkltd.com">iptsp.weblinkltd.com</button>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Helpline:</span>
+            <span class="value"><a href="tel:+8809647101010">+8809647101010</a></span>
+          </div>
+          <div class="info-row">
+            <span class="label">WhatsApp:</span>
+            <span class="value"><a href="https://wa.me/8801992029417" target="_blank" rel="noopener">+8801992029417</a></span>
+          </div>
+          <div class="info-row">
+            <span class="label">More Helplines:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="+8801992029416">+8801992029416</button>
+              <button class="copy-chip" data-copy="+8801992029417">+8801992029417</button>
+              <button class="copy-chip" data-copy="+8801992029418">+8801992029418</button>
+              <button class="copy-chip" data-copy="+8801992029419">+8801992029419</button>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Email:</span>
+            <span class="value"><a href="mailto:info@weblinkltd.com">info@weblinkltd.com</a></span>
+          </div>
+        </div>
+
+        <div class="links-row">
+          <a class="btn-link" href="https://webvoice.net/" target="_blank" rel="noopener">User Panel</a>
+          <a class="btn-link" href="https://weblinkltd.com/" target="_blank" rel="noopener">Website</a>
+          <a class="btn-link" href="https://weblinkltd.com/weblink-paynow/" target="_blank" rel="noopener">Recharge</a>
+          <a class="btn-link" href="http://reg.weblinkltd.com/" target="_blank" rel="noopener">Registration 1</a>
+          <a class="btn-link" href="http://103.129.202.206/index.php" target="_blank" rel="noopener">Registration 2</a>
+          <a class="btn-link" href="https://www.facebook.com/weblinkgroup" target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+
+      <!-- 5. Premium Connectivity Ltd -->
+      <div class="card searchable">
+        <div class="card-header">
+          <div>
+            <div class="card-title">5. Premium Connectivity Ltd</div>
+            <div class="card-subtitle">PMCON IPTSP</div>
+          </div>
+          <span class="badge">09648-******</span>
+        </div>
+
+        <div class="info-group">
+          <div class="info-row">
+            <span class="label">Balance Check:</span>
+            <span class="value" style="color: var(--text-muted);">Check via User Panel</span>
+          </div>
+          <div class="info-row">
+            <span class="label">SIP Domain:</span>
+            <div class="value chip-list">
+              <button class="copy-chip" data-copy="180.210.187.253">180.210.187.253</button>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Helpline:</span>
+            <div class="value chip-list">
+              <a href="tel:+8809648048048">+8809648048048</a>
+              <span>/</span>
+              <a href="tel:+8809648012345">+8809648012345</a>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="label">Support Email:</span>
+            <div class="value chip-list">
+              <a href="mailto:noc@pmcon.net">noc@pmcon.net</a>
+              <span>/</span>
+              <a href="mailto:iptsp@pmcon.net">iptsp@pmcon.net</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="links-row">
+          <a class="btn-link" href="https://iptsp.pmcon.net/portal" target="_blank" rel="noopener">User Panel</a>
+          <a class="btn-link" href="https://pmcon.net/iptsp.php" target="_blank" rel="noopener">IPTSP Info</a>
+          <a class="btn-link" href="https://pmcon.net/" target="_blank" rel="noopener">Website</a>
+          <a class="btn-link" href="https://iptsp.pmcon.net/portal/registration/customer" target="_blank" rel="noopener">Registration</a>
+        </div>
+
+        <div class="note-box">
+          <strong>Setup &amp; Experience Notes:</strong>
+          &bull; <b>Different Credentials:</b> User Panel login uses your <b>registered mobile number</b> as username, whereas SIP apps use your <b>IP Phone number (09648-******)</b> as username (passwords also differ).<br />
+          &bull; <b>Registration &amp; Tech Contact:</b> Registered via WhatsApp (<a href="https://wa.me/8801833104091" target="_blank" rel="noopener">+8801833104091</a>). Technical support contact: <b>Mr. Sezan</b> (<a href="tel:01833103914">01833103914</a>).
+        </div>
+      </div>
+    </div>
+
+    <!-- Android SIP Apps Section -->
+    <div class="section-title">
+      <span>Android SIP / IPTSP Apps</span>
+    </div>
+
+    <div class="apps-grid" id="appsGrid">
+      <!-- Favourite Apps -->
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">Calls</span>
+          <span class="app-tag">Favourite</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=vn.calls.sip" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">PortSIP</span>
+          <span class="app-tag">Favourite</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.portgo" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">ONCALL</span>
+          <span class="app-tag">Favourite</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.portsip.oncall" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">Sipnetic</span>
+          <span class="app-tag">Favourite</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.sipnetic.app" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">ZoiPer Premium</span>
+          <span class="app-tag">Favourite</span>
+        </div>
+        <a class="btn-link" href="https://drive.google.com/file/d/17zccNkQ61fTwILHrT4p-3kEiEXBvaP8G/view" target="_blank" rel="noopener">Google Drive</a>
+      </div>
+
+      <!-- Alternative / Other Apps -->
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">GrandStream Wave</span>
+          <span class="app-tag alt">Alternative</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.grandstream.ucm" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">MizuDroid</span>
+          <span class="app-tag alt">Alternative</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.mizuvoip.mizudroid.app" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">ZoiPer</span>
+          <span class="app-tag alt">Alternative</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.zoiper.android.app" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">Zoiper Beta</span>
+          <span class="app-tag alt">Alternative</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=com.zoiper.android.zoiperbeta.app" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">ABTO VoIP SIP Softphone</span>
+          <span class="app-tag alt">Alternative</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/apps/details?id=org.abtollc.videosoftphone" target="_blank" rel="noopener">Play Store</a>
+      </div>
+
+      <div class="app-card searchable">
+        <div>
+          <span class="app-name">Groundwire (Acrobits)</span>
+          <span class="app-tag alt">Alternative</span>
+        </div>
+        <a class="btn-link" href="https://play.google.com/store/search?q=Groundwire+Acrobits&c=apps" target="_blank" rel="noopener">Search Store</a>
+      </div>
+    </div>
+
+    <footer>
+      Tip: Click any SIP domain, balance code, or phone number chip to copy it to your clipboard.
+    </footer>
+  </div>
+
+  <script>
+    // Copy to clipboard for chips
+    document.querySelectorAll('.copy-chip').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        try {
+          await navigator.clipboard.writeText(text);
+          const original = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('copied');
+          }, 1200);
+        } catch (err) {
+          console.error('Copy failed', err);
+        }
+      });
+    });
+
+    // Live search filter
+    const searchInput = document.getElementById('searchInput');
+    const items = document.querySelectorAll('.searchable');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      items.forEach(item => {
+        const content = item.textContent.toLowerCase();
+        item.classList.toggle('hidden', !content.includes(query));
+      });
+    });
+  </script>
+</body>
+</html>
